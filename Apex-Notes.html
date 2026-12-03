@@ -1315,6 +1315,7 @@ function show(htmlText, after){
   frame.onload = function(){
     view.classList.remove('busy');
     var d = frame.contentDocument;
+    guardDoc(d);
     d.body.classList.toggle('dark-mode', dark);
     d.addEventListener('click', function(e){
       var a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
@@ -2976,7 +2977,27 @@ async function sha256hex(t){
 }
 var adm = null, admTries = 0;
 try { adm = JSON.parse(sessionStorage.getItem('nvAdmin') || store.get('nvAdmin') || 'null'); } catch(e){ adm = null; }
-function admUI(){ $('admBtn').hidden = !adm; $('admPrint').hidden = !adm; youDraw(); $('admLink').textContent = adm ? 'Signed in as admin · Sign out' : 'Admin sign-in'; }
+/* ---- only a signed-in admin may print, save or copy out the notes ---- */
+var GUARD_CSS = '@media print{html:not(.nv-adm) body{display:none!important}html:not(.nv-adm)::after{content:"Printing is for admins only.";display:block;padding:40px;font:600 20px sans-serif}}' +
+  'html:not(.nv-adm) img{-webkit-user-drag:none;-webkit-touch-callout:none}';
+function guardDoc(d){
+  if (!d || d.nvGuard) return; d.nvGuard = true;
+  var st = d.createElement('style'); st.textContent = GUARD_CSS; (d.head || d.documentElement).appendChild(st);
+  d.documentElement.classList.toggle('nv-adm', !!adm);
+  d.addEventListener('keydown', function(e){
+    if (adm) return;
+    var k = (e.key || '').toLowerCase();
+    if ((e.ctrlKey || e.metaKey) && (k === 'p' || k === 's' || k === 'u' || ((k === 'c' || k === 'x') && e.shiftKey === false && !(e.target && /^(input|textarea)$/i.test(e.target.tagName))))){
+      e.preventDefault(); e.stopPropagation(); toast('Saving, printing and copying are for admins only.');
+    }
+  }, true);
+  d.addEventListener('contextmenu', function(e){ if (!adm && !(e.target && /^(input|textarea)$/i.test(e.target.tagName))){ e.preventDefault(); } }, true);
+  d.addEventListener('copy', function(e){ if (!adm && !(e.target && /^(input|textarea)$/i.test(e.target.tagName))){ e.preventDefault(); } }, true);
+  d.addEventListener('dragstart', function(e){ if (!adm) e.preventDefault(); }, true);
+}
+function guardSync(){ document.documentElement.classList.toggle('nv-adm', !!adm); try { frame.contentDocument.documentElement.classList.toggle('nv-adm', !!adm); } catch(e){} }
+guardDoc(document);
+function admUI(){ guardSync(); $('admBtn').hidden = !adm; $('admPrint').hidden = !adm; youDraw(); $('admLink').textContent = adm ? 'Signed in as admin · Sign out' : 'Admin sign-in'; }
 $('admLink').onclick = function(){
   if (adm){ adm = null; try { sessionStorage.removeItem('nvAdmin'); localStorage.removeItem('nvAdmin'); } catch(e){} admUI(); $('admBox').classList.remove('show'); return toast('Signed out of admin.'); }
   closeSettings(); $('admName').value = ''; $('admPw').value = ''; $('admErr').textContent = ''; $('admStay').checked = false;
