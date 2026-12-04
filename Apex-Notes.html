@@ -2119,7 +2119,7 @@ function aiSeen(full){
   var title = aiClean(h1 ? h1.innerText : document.title);
   var hit = curTopic && byTopic[curTopic], place = hit ? hit.c.subject + ' · ' + hit.c.title + ' · topic ' + hit.t.n + ': ' + hit.t.title : (curChap ? curChap.subject + ' · ' + curChap.title + ' (chapter overview)' : 'All chapters (home page)');
   var units = aiUnits(main), refs = {};
-  var out = [], len = 0, figs = [], secName = '', quizOn = false, LIM = 3000;   /* the whole page is sent too, so the on-screen part stays short */
+  var out = [], len = 0, figs = [], secName = '', quizOn = false, LIM = 2200;   /* the whole page is sent too, so the on-screen part stays short */
   var line = vh * 0.3, best = null;
   [].forEach.call(main.querySelectorAll('section.sec'), function(s){ var r = s.getBoundingClientRect(); if (r.top <= line && r.bottom > line) best = s; if (!best && r.top < vh && r.bottom > 0) best = s; });
   if (best) secName = aiHead(best.querySelector('.sec-head'));
@@ -2145,9 +2145,9 @@ function aiSeen(full){
     var c = main.cloneNode(true);
     [].forEach.call(c.querySelectorAll('svg,script,style,.crumbs,.toc,.rail,.rail-btn,.rail-shade,.path,.pager,#nv-rv,.nv-hl-bar,.ctl,.btn,.slider,.hero-art,#quiz,#quiz-score'), function(x){ x.remove(); });
     d.body.appendChild(c); c.style.cssText = 'position:absolute;left:-99999px;top:0;width:800px';
-    whole = aiClean(c.innerText); c.remove();
+    whole = aiClean(c.innerText).replace(/[ \t]+/g, ' ').replace(/\n\s*\n+/g, '\n'); c.remove();   /* squeeze out blank lines and runs of spaces */
     var figAll = [].map.call(main.querySelectorAll('figure'), function(f){ try { var x = aiFigText(f); return x.text ? '• ' + x.text : ''; } catch(e){ return ''; } }).filter(Boolean).join('\n');
-    var CAP = full ? 20000 : 16000, figCap = figAll ? Math.min(figAll.length, 3500) : 0;   /* about 4–6k tokens: fits the free AI plan */
+    var CAP = full ? 14000 : 9000, figCap = figAll ? Math.min(figAll.length, 1500) : 0;   /* about 2–3.5k tokens, so the free AI plan lasts longer */
     if (whole.length > CAP - figCap) whole = whole.slice(0, CAP - figCap) + ' … (page continues)';
     if (figAll) whole += '\n\n--- diagrams on this page ---\n' + figAll.slice(0, figCap);
   }
@@ -2363,18 +2363,18 @@ async function aiSend(text, opts){
   if (!text && quote) text = 'Explain this.';
   if (!text) return;
   var s = aiSeen(!!opts.full);
-  var prior = aiChat().filter(function(m){ return !m.err; }).slice(-8);
+  var prior = aiChat().filter(function(m){ return !m.err; }).slice(-6);
   aiPush({r: 'u', c: text, q: quote || undefined, saw: s ? s.label : ''});
   aiQuote = ''; aiQuoteDraw(); $('aiIn').value = ''; aiGrow();
   var msgs = [{role: 'system', content: aiSystem()}];
-  prior.forEach(function(m){ msgs.push({role: m.r === 'u' ? 'user' : 'assistant', content: m.r === 'u' ? (m.q ? 'About this quote: "' + m.q.slice(0, 600) + '"\n' : '') + m.c : m.c}); });
+  prior.forEach(function(m){ msgs.push({role: m.r === 'u' ? 'user' : 'assistant', content: m.r === 'u' ? (m.q ? 'About this quote: "' + m.q.slice(0, 400) + '"\n' : '') + m.c : (m.c.length > 1200 ? m.c.slice(0, 1200) + ' …' : m.c)}); });   /* older replies are shortened */
   msgs.push({role: 'user', content: aiUserBlock(text, quote, s, !!opts.full)});
   aiBusy = true; aiRender(); aiSendBtn();
   var out = '', key = aiBusyKey = aiChatKey(), ctl = aiCtl = new AbortController(), failed = '';
   try {
     var res = await fetch(AI_API + 'chat/completions', {method: 'POST', signal: ctl.signal,
       headers: {'Authorization': 'Bearer ' + aiKey, 'Content-Type': 'application/json'},
-      body: JSON.stringify({model: AI_MODEL, messages: msgs, stream: true, temperature: 0.4, max_tokens: aiLen === 'long' ? 3500 : 2200, reasoning_effort: 'low'})});
+      body: JSON.stringify({model: AI_MODEL, messages: msgs, stream: true, temperature: 0.4, max_tokens: aiLen === 'long' ? 2400 : aiLen === 'short' ? 900 : 1500, reasoning_effort: 'low'})});
     if (!res.ok){
       var j = null; try { j = await res.json(); } catch(e){}
       failed = aiErr(res.status, j && j.error && j.error.message);
