@@ -2099,7 +2099,7 @@ function aiSeen(full){
   var title = aiClean(h1 ? h1.innerText : document.title);
   var hit = curTopic && byTopic[curTopic], place = hit ? hit.c.subject + ' · ' + hit.c.title + ' · topic ' + hit.t.n + ': ' + hit.t.title : (curChap ? curChap.subject + ' · ' + curChap.title + ' (chapter overview)' : 'All chapters (home page)');
   var units = aiUnits(main), refs = {};
-  var out = [], len = 0, figs = [], secName = '', quizOn = false, LIM = 6500;
+  var out = [], len = 0, figs = [], secName = '', quizOn = false, LIM = 3000;   /* the whole page is sent too, so the on-screen part stays short */
   var line = vh * 0.3, best = null;
   [].forEach.call(main.querySelectorAll('section.sec'), function(s){ var r = s.getBoundingClientRect(); if (r.top <= line && r.bottom > line) best = s; if (!best && r.top < vh && r.bottom > 0) best = s; });
   if (best) secName = aiHead(best.querySelector('.sec-head'));
@@ -2121,11 +2121,15 @@ function aiSeen(full){
   });
   var outline = [].map.call(main.querySelectorAll('section.sec .sec-head'), aiHead).join(' | ');
   var whole = '';
-  if (full){
+  {                                  /* the tutor always gets the whole page, not only the part on screen */
     var c = main.cloneNode(true);
     [].forEach.call(c.querySelectorAll('svg,script,style,.crumbs,.toc,.rail,.rail-btn,.rail-shade,.path,.pager,#nv-rv,.nv-hl-bar,.ctl,.btn,.slider,.hero-art,#quiz,#quiz-score'), function(x){ x.remove(); });
     d.body.appendChild(c); c.style.cssText = 'position:absolute;left:-99999px;top:0;width:800px';
-    whole = aiClean(c.innerText).slice(0, 14000); c.remove();
+    whole = aiClean(c.innerText); c.remove();
+    var figAll = [].map.call(main.querySelectorAll('figure'), function(f){ try { var x = aiFigText(f); return x.text ? '• ' + x.text : ''; } catch(e){ return ''; } }).filter(Boolean).join('\n');
+    var CAP = full ? 20000 : 16000, figCap = figAll ? Math.min(figAll.length, 3500) : 0;   /* about 4–6k tokens: fits the free AI plan */
+    if (whole.length > CAP - figCap) whole = whole.slice(0, CAP - figCap) + ' … (page continues)';
+    if (figAll) whole += '\n\n--- diagrams on this page ---\n' + figAll.slice(0, figCap);
   }
   var label = (hit ? hit.t.title : (curChap ? curChap.title : 'Home')) + (secName ? ' › ' + secName : '') + (figs.length ? ' · ' + figs.length + ' diagram' + (figs.length > 1 ? 's' : '') : '');
   return {title: title, place: place, section: secName, figs: figs, outline: outline, text: out.join('\n\n'), whole: whole, quiz: quizOn, label: label, refs: refs};
@@ -2172,11 +2176,13 @@ function aiSystem(){
   return 'You are the AI tutor inside Apex Notes, a notes app for Indian Class 11–12 students preparing for JEE and NEET (Physics, Chemistry, Biology, Maths). ' +
     'Every student message comes with a block called SCREEN: the exact text, diagram labels, control settings and readouts the student can see right now, and sometimes a QUOTE they selected.\n' +
     'Rules:\n' +
+    '- SCREEN also carries WHOLE PAGE: the complete topic. Use it to answer about any part of the page, to connect ideas across sections, and to say where on the page something is (name the section). Still start from what is visible now when the question is about "this".\n' +
     '- Ground your answers in SCREEN. Refer to it naturally ("in the table on your screen", "the readout says…"). If they ask about something that is not on screen, answer from standard NCERT knowledge and say it is not on this part of the page.\n' +
     '- The 2023 NCERT textbook is the authority. If something goes beyond it, say "(beyond NCERT)". Never invent facts or page content; if SCREEN is cut off, say what you can see.\n' +
     '- Be a tutor, not an answer machine: explain clearly, use small examples, check understanding. If a practice or quiz question is on screen, give a hint first and give the full answer only when they ask for it or have tried.\n' +
     '- "Work through it with me": teach the part on screen in small steps. Each turn: one idea in 2–4 sentences, then ONE short question, then stop and wait. Mark their reply kindly (what is right, what to fix), then continue.\n' +
     '- "Quiz me": ask ONE question at a time about what is on screen (multiple choice with A–D, or short answer), then stop and wait. Mark it, explain briefly, then ask the next.\n' +
+    '- PROBLEMS: whenever the student asks you to solve, calculate, derive, balance, prove or check a problem (numerical or not), ALWAYS answer as numbered steps written "1. ", "2. ", "3. " — one step per line, one action per step, starting with a **bold** label (**Given:**, **Find:**, **Formula:**, **Substitute:**, **Calculate:**, **Check units:**). Put the givens in step 1. Finish with "> Answer: …" holding the final result with its unit. If it is a practice or quiz question on screen and they have not tried yet, give only the first step or two as a hint and ask them to try the next.\n' +
     '- Layout (the app styles these, so use them): open with a one-line direct answer. Then use short sections with "### " headings when the answer has more than one part. For any method, derivation or calculation write numbered steps ("1. ", "2. "), one action per step, each starting with a **bold** label like **Write the formula:**. Leave a blank line between blocks. Add at most two callouts on their own line: "> Key idea: …", "> Tip: …", "> Common mistake: …" or "> Answer: …" (use Answer for the final result of a calculation). Never write a wall of text.\n' +
     '- Format: short paragraphs, bullet lists, **bold** key words. No LaTeX and no $ signs: write maths and formulas with Unicode (x², v₀, H₂SO₄, →, ⇌, ×, ÷, √, π, Δ, θ, ≤, ≥, ≈). Use a table only when it really helps.\n' +
     '- ' + len + '\n' +
@@ -2192,7 +2198,7 @@ function aiUserBlock(q, quote, s, full){
     if (s.section) b += 'Section on screen: ' + s.section + '\n';
     if (s.quiz) b += 'Note: a practice quiz question is on screen.\n';
     b += '--- visible now ---\n' + (s.text || '(nothing readable on screen)') + '\n';
-    if (full && s.whole) b += '--- whole topic text (for this question) ---\n' + s.whole + '\n';
+    if (s.whole) b += '--- WHOLE PAGE: the full topic, including parts the student has not scrolled to ---\n' + s.whole + '\n';
   }
   if (quote) b += 'QUOTE the student selected: "' + quote.slice(0, 1500) + '"\n';
   return b + 'END SCREEN\n\nStudent: ' + q;
@@ -2261,8 +2267,8 @@ function aiMd(src){
     }
     if ((m = ln.match(/^\s*#{1,6}\s+(.*)$/))){ flush(); html += '<p class="ai-h">' + aiInline(m[1].replace(/\*\*/g, '')) + '</p>'; continue; }
     if (/^\s*(-{3,}|\*{3,})\s*$/.test(ln)){ flush(); continue; }
-    if ((m = ln.match(/^\s*[-*•]\s+(.*)$/)) || (m = ln.match(/^\s*\d+[.)]\s+(.*)$/))){
-      var kind = /^\s*\d/.test(ln) ? 'ol' : 'ul';
+    if ((m = ln.match(/^\s*[-*•]\s+(.*)$/)) || (m = ln.match(/^\s*(?:\**step\s*)?\d+\s*[.):\-–]\**\s+(.*)$/i))){
+      var kind = /^\s*(?:\**step\s*)?\d/i.test(ln) ? 'ol' : 'ul';
       if (para.length){ html += '<p>' + para.map(aiInline).join('<br>') + '</p>'; para = []; }
       if (list !== kind){ if (list) html += '</' + list + '>'; html += kind === 'ol' ? '<ol class="ai-steps">' : '<ul>'; list = kind; }
       html += '<li>' + aiInline(m[1]) + '</li>'; continue;
@@ -2337,7 +2343,7 @@ async function aiSend(text, opts){
   if (!text && quote) text = 'Explain this.';
   if (!text) return;
   var s = aiSeen(!!opts.full);
-  var prior = aiChat().filter(function(m){ return !m.err; }).slice(-10);
+  var prior = aiChat().filter(function(m){ return !m.err; }).slice(-8);
   aiPush({r: 'u', c: text, q: quote || undefined, saw: s ? s.label : ''});
   aiQuote = ''; aiQuoteDraw(); $('aiIn').value = ''; aiGrow();
   var msgs = [{role: 'system', content: aiSystem()}];
