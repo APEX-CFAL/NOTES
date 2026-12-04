@@ -2904,7 +2904,26 @@ function rpContext(){
   return {topic: curTopic || '', title: hit ? hit.t.title : (curChap ? curChap.title : 'Home'), chapter: hit ? hit.c.title : (curChap ? curChap.title : ''), subject: hit ? hit.c.subject : (curChap ? curChap.subject : ''),
     section: sec, marked: marked, quote: rpQuote.slice(0, 1500), link: location.hash || '#home', marks: rpShapes.length};
 }
+var rpFontsP = null;
+function rpFonts(d){                 /* the page's web fonts as data: URLs, so the report picture wraps text exactly like the page */
+  if (rpFontsP) return rpFontsP;
+  var hrefs = [].map.call(d.querySelectorAll('link[href*="fonts.googleapis.com"]'), function(l){ return l.href; })
+    .concat([].map.call(document.querySelectorAll('link[href*="fonts.googleapis.com"]'), function(l){ return l.href; }));
+  hrefs = hrefs.filter(function(h, i){ return hrefs.indexOf(h) === i; });
+  var toData = function(u){ return fetch(u).then(function(r){ return r.blob(); }).then(function(b){ return new Promise(function(res){ var fr = new FileReader(); fr.onload = function(){ res(fr.result); }; fr.onerror = function(){ res(''); }; fr.readAsDataURL(b); }); }); };
+  rpFontsP = Promise.all(hrefs.map(function(h){ return fetch(h).then(function(r){ return r.text(); }).catch(function(){ return ''; }); })).then(function(cssList){
+    var faces = cssList.join('\n').match(/@font-face\s*{[^}]*}/g) || [];
+    faces = faces.filter(function(f){ var m = f.match(/unicode-range:\s*([^;]+)/); return !m || /U\+0000-00FF|U\+0100-02/i.test(m[1]); });   /* latin + latin-ext only */
+    return Promise.all(faces.map(function(f){
+      var m = f.match(/url\(([^)]+)\)/); if (!m) return '';
+      return toData(m[1].replace(/["']/g, '')).then(function(du){ return du ? f.replace(m[0], 'url(' + du + ')') : ''; }).catch(function(){ return ''; });
+    })).then(function(x){ return x.join('\n'); });
+  }).catch(function(){ return ''; });
+  return rpFontsP;
+}
 function rpSnap(){                  /* a picture of the marked part of the page, with the marks on it (best effort: '' if the browser will not) */
+  var dd = null; try { dd = frame.contentDocument; } catch(e){}
+  return (dd ? Promise.race([rpFonts(dd), new Promise(function(r){ setTimeout(function(){ r(''); }, 4000); })]) : Promise.resolve('')).then(function(fontCss){
   return new Promise(function(done){
     try {
       var d = frame.contentDocument, w = frame.contentWindow, W = w.innerWidth, H = w.innerHeight, bb = rpBounds(), top, h;
@@ -2914,10 +2933,13 @@ function rpSnap(){                  /* a picture of the marked part of the page,
       [].forEach.call(cl.querySelectorAll('script,.nv-hl-bar,.rail-btn,.rail-shade,iframe'), function(x){ x.remove(); });
       var cs = d.querySelectorAll('canvas'), cc = cl.querySelectorAll('canvas');
       for (var i = 0; i < cc.length; i++){ try { var im = d.createElement('img'); im.src = cs[i].toDataURL(); im.setAttribute('style', cs[i].getAttribute('style') || ''); im.width = cs[i].clientWidth; im.height = cs[i].clientHeight; cc[i].parentNode.replaceChild(im, cc[i]); } catch(e){} }
+      var PIN = 'main.page > *, main.page section.sec > *, main.page section.sec > * > *', rb = d.querySelectorAll(PIN), cb = cl.querySelectorAll(PIN);   /* pin each block to its real height so tiny differences cannot add up down the page */
+      if (rb.length === cb.length) for (i = 0; i < rb.length; i++){ var bh = rb[i].getBoundingClientRect().height; if (bh) cb[i].style.cssText += ';box-sizing:border-box!important;height:' + bh + 'px!important;min-height:0!important;max-height:none!important;overflow:hidden!important'; }
       var ins = d.querySelectorAll('input'), ci = cl.querySelectorAll('input');
       for (i = 0; i < ci.length && i < ins.length; i++){ ci[i].setAttribute('value', ins[i].value); if (ins[i].checked) ci[i].setAttribute('checked', ''); }
       var rs = getComputedStyle(d.documentElement), vars = '';
       for (i = 0; i < rs.length; i++) if (rs[i].indexOf('--') === 0) vars += rs[i] + ':' + rs.getPropertyValue(rs[i]) + ';';
+      if (fontCss){ var fst = d.createElement('style'); fst.textContent = fontCss; (cl.querySelector('head') || cl).appendChild(fst); }
       cl.setAttribute('style', vars + 'width:' + W + 'px;transform:translate(' + (-w.scrollX) + 'px,' + (-top) + 'px)');
       var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + Math.round(h) + '"><foreignObject x="0" y="0" width="100%" height="100%">' + new XMLSerializer().serializeToString(cl) + '</foreignObject></svg>';
       var img = new Image();
@@ -2935,6 +2957,7 @@ function rpSnap(){                  /* a picture of the marked part of the page,
       img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
       setTimeout(function(){ done(''); }, 6000);
     } catch(e){ done(''); }
+  });
   });
 }
 function rpKindsDraw(){ $('rpKinds').innerHTML = RP_KINDS.map(function(k){ return '<button type="button" data-k="' + k[0] + '" class="' + (rpKind === k[0] ? 'on' : '') + '">' + k[1] + '</button>'; }).join(''); }
