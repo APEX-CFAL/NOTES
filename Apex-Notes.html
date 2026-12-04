@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Apex Notes</title>
 <link rel="preload" as="image" href="welcome.webp" fetchpriority="high">
+<script>if (location.protocol === 'file:'){ document.write('<plaintext style="display:none">'); document.documentElement.style.background = '#fff'; }</script>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"%3E%3Crect width="64" height="64" rx="15" fill="%23111"/%3E%3Cg transform="translate(13 14.5) scale(.76)" fill="%23fff"%3E%3Cpath fill-rule="evenodd" d="M0 3a3 3 0 0 1 3-3h24a3 3 0 0 1 3 3v17h17a3 3 0 0 1 3 3v22a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3V30H30v15a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3V30H10v15a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3zM10 10v10h10V10z"/%3E%3Crect x="35.5" y="0" width="14.5" height="14.5" rx="3"/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&display=swap" rel="stylesheet"></noscript>
@@ -961,6 +962,25 @@ body{overflow:hidden}
 .ai-call-ans{background:color-mix(in srgb,var(--mint) 28%,var(--card))}
 .ai-call-key{background:var(--vio-s)}
 .ai-msg.bot>*:last-child{margin-bottom:0}
+.ai-msg.bot{background:linear-gradient(90deg,#6A4CF5,#E94B8A,#F5B83D,#2FBF8F) top/100% 5px no-repeat,var(--bg);padding-top:18px}
+.ai-msg.bot>p:first-child{padding:9px 12px;border-left:5px solid var(--vio);border-radius:10px;background:color-mix(in srgb,var(--vio-s) 70%,var(--card))}
+.ai-msg.bot b{background:linear-gradient(transparent 58%,color-mix(in srgb,var(--yel) 55%,transparent) 0);padding:0 1px}
+.ai-msg ol.ai-steps b{background:none;padding:0}
+.ai-msg .ai-h{color:var(--vio)}
+.ai-msg .ai-h:nth-of-type(4n+2)::before{background:#E94B8A}.ai-msg .ai-h:nth-of-type(4n+3)::before{background:#2FBF8F}.ai-msg .ai-h:nth-of-type(4n+4)::before{background:#F5B83D}
+.ai-msg ol.ai-steps>li:nth-child(4n+1){background:color-mix(in srgb,var(--vio-s) 55%,var(--card))}
+.ai-msg ol.ai-steps>li:nth-child(4n+2){background:color-mix(in srgb,var(--mint) 30%,var(--card))}
+.ai-msg ol.ai-steps>li:nth-child(4n+3){background:color-mix(in srgb,var(--yel) 30%,var(--card))}
+.ai-msg ol.ai-steps>li:nth-child(4n+4){background:color-mix(in srgb,var(--pink) 30%,var(--card))}
+.ai-msg ol.ai-steps>li::before{background:var(--vio);color:#fff}
+.ai-msg ol.ai-steps>li:nth-child(4n+2)::before{background:#2FBF8F}
+.ai-msg ol.ai-steps>li:nth-child(4n+3)::before{background:#F5B83D;color:#1B1530}
+.ai-msg ol.ai-steps>li:nth-child(4n+4)::before{background:#E94B8A}
+.ai-msg ul li::marker{color:#E94B8A}
+.ai-msg table th{background:var(--vio);color:#fff}
+.ai-msg table tr:nth-child(odd) td{background:color-mix(in srgb,var(--vio-s) 40%,var(--card))}
+.ai-call-ans{border-color:#2FBF8F}.ai-call-warn{border-color:#E94B8A}.ai-call-tip{border-color:#F5B83D}.ai-call-key{border-color:var(--vio)}
+.ai-call-ans .ai-call-t{background:#2FBF8F;color:#fff;border-color:#2FBF8F}.ai-call-warn .ai-call-t{background:#E94B8A;color:#fff;border-color:#E94B8A}.ai-call-tip .ai-call-t{background:#F5B83D;border-color:#F5B83D;color:#1B1530}.ai-call-key .ai-call-t{background:var(--vio);color:#fff;border-color:var(--vio)}
 .ai-flow{display:flex;flex-direction:column;gap:6px;margin:4px 0 10px}
 .ai-flow-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
 .ai-flow-box{padding:6px 10px;border:2px solid var(--line);border-radius:10px;background:var(--card);font-size:13.5px;font-weight:700;line-height:1.3}
@@ -1378,7 +1398,7 @@ function show(htmlText, after){
     hlInit(d);
     aiHook(d);
     d.addEventListener('pointerdown', fsAuto, true);
-    d.addEventListener('keydown', function(e){ if (adm && (e.metaKey || e.ctrlKey) && (e.key === 'p' || e.key === 'P')){ e.preventDefault(); prOpen(); } });
+    
     if (rpOn) rpPageChanged();
     banDraw();
     d.defaultView.addEventListener('scroll', function(){ $('ssBan').classList.toggle('tuck', d.defaultView.scrollY > 240); }, {passive: true});
@@ -3044,18 +3064,17 @@ async function sha256hex(t){
 var adm = null, admTries = 0;
 try { adm = JSON.parse(sessionStorage.getItem('nvAdmin') || store.get('nvAdmin') || 'null'); } catch(e){ adm = null; }
 /* ---- only a signed-in admin may print, save or copy out the notes ---- */
-var GUARD_CSS = '@media print{html:not(.nv-adm) body{display:none!important}html:not(.nv-adm)::after{content:"Printing is for admins only.";display:block;padding:40px;font:600 20px sans-serif}}' +
+var GUARD_CSS = '@media print{html,body{background:#fff!important}body *,body{visibility:hidden!important}body>*{display:none!important}}@page{margin:0}' +   /* every printout comes out as a blank page */
   'html:not(.nv-adm) img{-webkit-user-drag:none;-webkit-touch-callout:none}';
 function guardDoc(d){
   if (!d || d.nvGuard) return; d.nvGuard = true;
   var st = d.createElement('style'); st.textContent = GUARD_CSS; (d.head || d.documentElement).appendChild(st);
   d.documentElement.classList.toggle('nv-adm', !!adm);
   d.addEventListener('keydown', function(e){
+    var k = (e.key || '').toLowerCase(), mod = e.ctrlKey || e.metaKey;
+    if (mod && (k === 'p' || k === 's' || k === 'u')){ e.preventDefault(); e.stopImmediatePropagation(); toast('Printing and saving are turned off in Apex Notes.'); return; }
     if (adm) return;
-    var k = (e.key || '').toLowerCase();
-    if ((e.ctrlKey || e.metaKey) && (k === 'p' || k === 's' || k === 'u' || ((k === 'c' || k === 'x') && e.shiftKey === false && !(e.target && /^(input|textarea)$/i.test(e.target.tagName))))){
-      e.preventDefault(); e.stopPropagation(); toast('Saving, printing and copying are for admins only.');
-    }
+    if (mod && (k === 'c' || k === 'x') && !(e.target && /^(input|textarea)$/i.test(e.target.tagName))){ e.preventDefault(); e.stopPropagation(); toast('Copying is turned off in Apex Notes.'); }
   }, true);
   d.addEventListener('contextmenu', function(e){ if (!adm && !(e.target && /^(input|textarea)$/i.test(e.target.tagName))){ e.preventDefault(); } }, true);
   d.addEventListener('copy', function(e){ if (!adm && !(e.target && /^(input|textarea)$/i.test(e.target.tagName))){ e.preventDefault(); } }, true);
@@ -3063,7 +3082,7 @@ function guardDoc(d){
 }
 function guardSync(){ document.documentElement.classList.toggle('nv-adm', !!adm); try { frame.contentDocument.documentElement.classList.toggle('nv-adm', !!adm); } catch(e){} }
 guardDoc(document);
-function admUI(){ guardSync(); $('admBtn').hidden = !adm; $('admPrint').hidden = !adm; youDraw(); $('admLink').textContent = adm ? 'Signed in as admin · Sign out' : 'Admin sign-in'; }
+function admUI(){ guardSync(); $('admBtn').hidden = !adm; $('admPrint').hidden = true; youDraw(); $('admLink').textContent = adm ? 'Signed in as admin · Sign out' : 'Admin sign-in'; }
 $('admLink').onclick = function(){
   if (adm){ adm = null; try { sessionStorage.removeItem('nvAdmin'); localStorage.removeItem('nvAdmin'); } catch(e){} admUI(); $('admBox').classList.remove('show'); return toast('Signed out of admin.'); }
   closeSettings(); $('admName').value = ''; $('admPw').value = ''; $('admErr').textContent = ''; $('admStay').checked = false;
@@ -3079,7 +3098,7 @@ $('admGo').onclick = async function(){
   try { (($('admStay').checked) ? localStorage : sessionStorage).setItem('nvAdmin', JSON.stringify(adm)); } catch(e){}
   $('admIn').classList.remove('show'); admUI(); toast('Signed in as admin.'); admOpen();
 };
-function printPage(){              // admin only: prints the page in the frame only (not the side list), light colours, quiz answer key at the end
+function printPage(){ return;              // admin only: prints the page in the frame only (not the side list), light colours, quiz answer key at the end
   if (!adm) return;
   var d = frame.contentDocument, w = frame.contentWindow;
   if (!d || !d.body || view.classList.contains('busy')){ toast('The page is still opening. Try Print again in a moment.'); return; }
@@ -3108,7 +3127,7 @@ $('admPrint').onclick = prOpen;
 /* ---- admin: print several topics at once (chapters with a tick box, topics behind an arrow, like the study planner) ---- */
 var prPick = [], prSubjV = null, prOpenC = {}, prStopped = false;
 var PR_MAX = 60;
-function prOpen(){
+function prOpen(){ return;
   if (!adm) return;
   prPick = curTopic ? [curTopic] : []; prSubjV = curChap ? curChap.subject : subj; prOpenC = {}; if (curChap) prOpenC[curChap.key] = true;
   prDraw(); shell.classList.remove('open'); $('prBox').classList.add('show');
@@ -3210,7 +3229,7 @@ $('prGo').onclick = async function(){
   }
 };
 
-addEventListener('keydown', function(e){ if (adm && (e.metaKey || e.ctrlKey) && (e.key === 'p' || e.key === 'P')){ e.preventDefault(); prOpen(); } });
+
 $('admBtn').onclick = admOpen;
 $('youOut').onclick = function(){            /* log out: this computer forgets the student (and admin); their AI key and chats go too, so the next person cannot use them */
   if (S) return toast('Finish your study session first, then log out.');
