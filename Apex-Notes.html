@@ -2567,7 +2567,8 @@ function aiSayable(md){
 function aiVoice(){
   if (!TTS) return null;
   var vs = TTS.getVoices().filter(function(v){ return /^en/i.test(v.lang); });
-  return vs.filter(function(v){ return v.name === aiVoiceName; })[0] || vs.filter(function(v){ return /en-IN/i.test(v.lang); })[0] || vs.filter(function(v){ return v.default; })[0] || vs[0] || null;
+  var by = function(re){ return vs.filter(function(v){ return re.test(v.name); })[0]; };   /* default: Google's English voice (Chrome), then any Google English voice */
+  return vs.filter(function(v){ return v.name === aiVoiceName; })[0] || by(/^Google US English/i) || by(/^Google UK English Female/i) || by(/^Google.*English/i) || vs.filter(function(v){ return /en-IN/i.test(v.lang); })[0] || vs.filter(function(v){ return v.default; })[0] || vs[0] || null;
 }
 function aiSay(md){
   if (!TTS) return aiTalkSay('');
@@ -2597,8 +2598,10 @@ $('aiTalkOff').onclick = function(){ aiTalkSet(false); };
 $('aiClose').addEventListener('click', function(){ aiTalkSet(false); });
 function aiVoiceList(){
   var sel = $('aiVoiceSel'), vs = TTS ? TTS.getVoices().filter(function(v){ return /^en/i.test(v.lang); }) : [];
-  vs.sort(function(a, b){ return (/en-IN/i.test(b.lang) ? 1 : 0) - (/en-IN/i.test(a.lang) ? 1 : 0); });
-  sel.innerHTML = '<option value="">Automatic</option>' + vs.map(function(v){ return '<option value="' + esc(v.name) + '"' + (v.name === aiVoiceName ? ' selected' : '') + '>' + esc(v.name.replace(/\s*\(.*\)$/, '')) + ' · ' + esc(v.lang) + '</option>'; }).join('');
+  var rank = function(v){ return /^Google/i.test(v.name) ? 2 : /en-IN/i.test(v.lang) ? 1 : 0; };
+  vs.sort(function(a, b){ return rank(b) - rank(a); });
+  var auto = aiVoice();
+  sel.innerHTML = '<option value="">Automatic' + (auto ? ' (' + esc(auto.name.replace(/\s*\(.*\)$/, '')) + ')' : '') + '</option>' + vs.map(function(v){ return '<option value="' + esc(v.name) + '"' + (v.name === aiVoiceName ? ' selected' : '') + '>' + esc(v.name.replace(/\s*\(.*\)$/, '')) + ' · ' + esc(v.lang) + '</option>'; }).join('');
 }
 if (TTS){ aiVoiceList(); TTS.onvoiceschanged = aiVoiceList; } else { $('aiSpeakRow').style.display = 'none'; $('aiVoiceRow').style.display = 'none'; }
 $('aiVoiceSel').onchange = function(){ aiVoiceName = this.value; store.set('nvAIVoice', aiVoiceName); if (TTS){ TTS.cancel(); var u = new SpeechSynthesisUtterance('Hi! This is how I will sound.'); var v = aiVoice(); if (v){ u.voice = v; u.lang = v.lang; } TTS.speak(u); } };
