@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Apex Notes</title>
+<link rel="preload" as="image" href="welcome-picture.webp" fetchpriority="high">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"%3E%3Crect width="64" height="64" rx="15" fill="%23111"/%3E%3Cg transform="translate(13 14.5) scale(.76)" fill="%23fff"%3E%3Cpath fill-rule="evenodd" d="M0 3a3 3 0 0 1 3-3h24a3 3 0 0 1 3 3v17h17a3 3 0 0 1 3 3v22a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3V30H30v15a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3V30H10v15a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3zM10 10v10h10V10z"/%3E%3Crect x="35.5" y="0" width="14.5" height="14.5" rx="3"/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&display=swap" rel="stylesheet"></noscript>
+<script>/* the release stamp: bump it on every update so browsers fetch the new app-style.css / app-code.js / notes instead of an old saved copy */
+window.APEX_V = '20261222212942';
+document.write('<link rel="stylesheet" href="app-style.css?v=' + APEX_V + '">');</script>
+</head>
+<body>
+<div id="apexWelcome" style="position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(40vmax 32vmax at 8% 6%,rgba(214,204,255,.55),transparent 70%),radial-gradient(36vmax 30vmax at 92% 4%,rgba(253,232,180,.55),transparent 70%),radial-gradient(38vmax 30vmax at 12% 96%,rgba(205,240,222,.5),transparent 70%),radial-gradient(38vmax 30vmax at 92% 94%,rgba(252,214,226,.55),transparent 70%),#f9f5ec;transition:opacity .25s ease"><img src="welcome-picture.webp" alt="Welcome to Apex Notes" width="2000" height="1000" fetchpriority="high" style="width:min(125vw,1500px);max-width:none;height:auto;-webkit-mask-image:radial-gradient(closest-side,#000 80%,transparent 100%);mask-image:radial-gradient(closest-side,#000 80%,transparent 100%)"><button id="apexGo" type="button" disabled style="position:absolute;left:50%;top:calc(50% + min(125vw,1500px)*.09);transform:translateX(-50%);padding:14px 44px;border:0;border-radius:999px;background:#6b4ff6;color:#fff;font:600 clamp(16px,2.2vw,20px)/1 Outfit,'DM Sans',system-ui,sans-serif;letter-spacing:.01em;cursor:pointer;box-shadow:0 10px 30px rgba(107,79,246,.35);opacity:.55;transition:opacity .3s,transform .15s;outline-offset:5px;outline-color:rgba(107,79,246,.4)">Loading…</button></div>
+<script>/* the splash: first visit only. A student card means they have been here before; if this browser cannot remember anything, skip it rather than show it every time */
+(function(){var K='nvWelcomed',seen=true;try{seen=localStorage.getItem(K)==='1'||!!localStorage.getItem('nvStudent');if(seen)localStorage.setItem(K,'1');}catch(e){seen=true;}if(seen){var x=document.getElementById('apexWelcome');if(x)x.remove();return;}function close(){try{localStorage.setItem(K,'1');}catch(e){}var w=document.getElementById('apexWelcome');if(!w)return;w.style.opacity='0';w.style.pointerEvents='none';setTimeout(function(){w.remove();},260);}function ready(){var b=document.getElementById('apexGo');if(!b)return;b.disabled=false;b.textContent='Continue';b.style.opacity='1';b.onclick=close;b.focus();}if(document.readyState!=='loading')ready();else document.addEventListener('DOMContentLoaded',ready);})();</script>
+<div class="nv shell" id="shell">
+  <!-- no sidebar: the Chapters button opens this menu over the page, and it closes again when a topic is picked -->
+  <div class="side-shade" id="sideShade"></div>
+  <aside class="side" id="side" aria-label="Chapters">
+    <input class="find" id="find" type="search" placeholder="Find a topic…" aria-label="Find a topic">
+    <div class="pane" id="pane" data-v="subj">
+      <div class="ph">
+        <button class="ph-b" id="subjBack" type="button" aria-label="Back to subjects"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <div class="ph-t"><b id="paneT">Subjects</b><small id="count"></small></div>
+        <button class="ph-b" id="close" type="button" aria-label="Close the chapter list"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <div class="subjs" id="tabs"></div>
+      <nav class="list" id="list"></nav>
+    </div>
+    <div class="strip">
+      <a class="sb logo" href="#home" aria-label="Apex Notes: all chapters"><svg class="nv-mark" viewBox="0 0 50 48" aria-hidden="true"><path fill-rule="evenodd" d="M0 3a3 3 0 0 1 3-3h24a3 3 0 0 1 3 3v17h17a3 3 0 0 1 3 3v22a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3V30H30v15a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3V30H10v15a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3zM10 10v10h10V10z"/><rect x="35.5" y="0" width="14.5" height="14.5" rx="3"/></svg><span>Home</span></a>
+      <button class="sb study" id="study" type="button" aria-label="Study session"></button>
+      <button class="sb" id="admBtn" type="button" aria-label="Reports (admin)" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13l2.5-8h11L20 13v6H4z"/><path d="M4 13h5l1 2h4l1-2h5"/></svg><em id="admN" hidden></em></button>
+      <button class="sb" id="admPrint" type="button" aria-label="Print topics (admin)" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg></button>
+      <button class="sb" id="setBtn" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Settings</span></button>
+    </div>
+  </aside>
+  <section class="view" id="view">
+    <iframe id="frame" title="Notes"></iframe>
+    <div class="load">Opening…</div>
+    <div class="rp-layer" id="rpLayer" hidden>
+      <canvas id="rpCan"></canvas>
+      <div class="rp-bar" role="toolbar" aria-label="Mark the problem">
+        <p class="rp-hint">Mark the problem: draw a <b>box</b>, a <b>circle</b> or <b>highlight</b> it. Scroll to see more.</p>
+        <div class="rp-tools" id="rpTools">
+          <button type="button" data-t="box" class="on" title="Box"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"/></svg><span>Box</span></button>
+          <button type="button" data-t="ring" title="Circle"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="7"/></svg><span>Circle</span></button>
+          <button type="button" data-t="hl" title="Highlight"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4.5l5 5L10 19H5v-5z"/><path d="M4 22h16" stroke="#F2C230" stroke-width="3"/></svg><span>Highlight</span></button>
+          <button type="button" data-t="pan" title="Scroll the page"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M7 8l5-5 5 5M7 16l5 5 5-5"/></svg><span>Scroll</span></button>
+          <i class="rp-sep"></i>
+          <button type="button" id="rpUndo" title="Undo"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg><span>Undo</span></button>
+        </div>
+        <div class="rp-go"><button type="button" class="set-btn" id="rpCancel">Cancel</button><button type="button" class="st-big" id="rpNext">Next</button></div>
+      </div>
+    </div>
+  </section>
+  <!-- the floating buttons: Chapters shows on phones only (laptops have the icon strip); on phones they share one small bottom bar (hidden while the chapter list is open) -->
+  <div class="mbar" id="mbar">
+  <button class="menu" id="menu" type="button" title="Chapters" aria-label="Chapters" aria-expanded="false" aria-controls="side"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 21H20"/></svg><span>Chapters</span></button>
+  <button class="st-pill" id="pill" type="button" title="Your study session: click for details" aria-label="Study session details">
+    <svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--soft)" stroke-width="4"/><circle id="ring" cx="18" cy="18" r="15" fill="none" stroke="var(--vio)" stroke-width="4" stroke-linecap="round" stroke-dasharray="94.25" stroke-dashoffset="94.25"/></svg>
+    <span><b id="pillTime">0:00</b><small id="pillGoal"></small></span>
+  </button>
+  <button class="ai-fab" id="aiFab" type="button" title="Ask the AI tutor about what you are reading" aria-label="Ask the AI tutor"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg><span>Ask AI</span></button>
+  </div>
+  <div class="st-panel" id="panel" hidden></div>
+  <div class="st-modal" id="setup" role="dialog" aria-modal="true" aria-labelledby="setupH"><div class="st-card ss-card">
+    <button class="st-x" id="setupX" type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="ss-head"><h2 id="setupH">Study session</h2><div class="ss-tabs" id="ssTabs" role="tablist"><button type="button" data-v="new" class="on">Plan</button><button type="button" data-v="hist">History</button></div></div>
+    <div id="ssNew">
+      <div class="ss-mode" id="ssMode">
+        <label class="hl-sw"><span>Add a time <small>a timer that counts down</small></span><input type="checkbox" role="switch" id="ssUseTime"><i aria-hidden="true"></i></label>
+        <label class="hl-sw"><span>Add topics <small>the ones you want to finish</small></span><input type="checkbox" role="switch" id="ssUseTopics"><i aria-hidden="true"></i></label>
+      </div>
+      <p class="st-sub" id="ssModeTxt"></p>
+      <div id="ssPick">
+        <div id="ssTop"></div>
+        <h3 class="ss-sh">All chapters</h3>
+        <div class="ss-subj" id="ssSubj"></div>
+        <div id="ssList"></div>
+      </div>
+      <div class="ss-sum" id="ssSum"></div>
+      <p class="ss-est" id="ssEst"></p>
+      <details class="ss-optbox" id="ssOptBox">
+        <summary>Options <small>Focus mode, breaks</small></summary>
+        <div class="ss-opts">
+          <label class="hl-sw" id="ssFocusRow"><span>Focus mode <small>full screen; the clock waits if you leave it</small></span><input type="checkbox" role="switch" id="ssFocus"><i aria-hidden="true"></i></label>
+          <label class="hl-sw"><span>Breaks <small>25 min study, then a 5 min break</small></span><input type="checkbox" role="switch" id="ssPomo"><i aria-hidden="true"></i></label>
+        </div>
+      </details>
+      <p class="ss-rule" id="ssRule"></p>
+      <div class="ss-foot">
+        <div class="ss-time" id="ssTime"><label for="ssH">How long?</label><span class="ss-hm"><input type="number" id="ssH" min="0" max="8" inputmode="numeric" placeholder="0" aria-label="Hours"><i>h</i><input type="number" id="ssM" min="0" max="59" step="5" inputmode="numeric" placeholder="0" aria-label="Minutes"><i>min</i></span></div>
+        <button class="st-big" id="startBtn" type="button" disabled>Type how long you will study</button>
+      </div>
+    </div>
+    <div id="ssHist" hidden></div>
+  </div></div>
+  <div class="st-modal" id="doneBox" role="dialog" aria-modal="true"><div class="st-card st-center" id="doneCard"></div></div>
+  <div class="st-modal" id="overBox" role="dialog" aria-modal="true" aria-labelledby="overH"><div class="st-card st-center" id="overCard"></div></div>
+  <div class="st-modal" id="resumeBox" role="dialog" aria-modal="true"><div class="st-card st-center" id="resumeCard"></div></div>
+  <div class="st-lock" id="lock" role="dialog" aria-modal="true"><div class="st-card st-center" id="lockCard"></div></div>
+  <div class="st-modal" id="brkBox" role="dialog" aria-modal="true" aria-labelledby="brkH"><div class="st-card st-center">
+    <div class="st-ic ok"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 3v3M12 3v3"/></svg></div>
+    <h2 id="brkH">Break time</h2><p class="st-sub">25 minutes done. Stand up, drink some water, look away from the screen. The timer waits for you.</p>
+    <p class="brk-time" id="brkTime">5:00</p>
+    <button class="st-big" id="brkSkip" type="button">Skip the break</button>
+    <button class="set-btn st-end" id="brkEnd" type="button">End session (save my time)</button>
+  </div></div>
+  <div class="st-modal" id="settings" role="dialog" aria-modal="true" aria-labelledby="setH"><div class="st-card set-card">
+    <button class="st-x" id="setX" type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <h2 id="setH">Settings</h2>
+    <p class="st-sub">Saved in this browser.</p>
+    <section class="set-sec">
+      <h3><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>You</h3>
+      <div class="set-row"><span id="youTxt">Not signed in</span><button type="button" class="set-btn" id="youName">Change name</button></div>
+      <div class="set-row"><span>See the welcome again.</span><button type="button" class="set-btn" id="wcAgain">Play welcome</button></div>
+      <div class="set-row"><span>A one-minute tour of the app.</span><button type="button" class="set-btn" id="tourBtn">Take the tour</button></div>
+      <div class="set-row" id="clsRow"><span>Class</span><div class="set-seg" id="clsSeg" role="radiogroup" aria-label="Class"><button type="button" data-v="Class 11">11</button><button type="button" data-v="Class 12">12</button><button type="button" data-v="Class 11 + 12">Both</button></div></div>
+      <div class="set-row" id="examRow"><span>Exam <small>shows only your subjects</small></span><div class="set-seg" id="examSeg" role="radiogroup" aria-label="Exam"><button type="button" data-v="JEE">JEE</button><button type="button" data-v="NEET">NEET</button></div></div>
+    </section>
+    <section class="set-sec">
+      <h3><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>Look</h3>
+      <div class="set-row"><span>Colours</span><div class="set-seg" id="themeSeg" role="radiogroup" aria-label="Colours"><button type="button" data-v="light">Light</button><button type="button" data-v="dark">Dark</button><button type="button" data-v="auto">Match my device</button></div></div>
+      <div class="set-row"><span>Text size</span><div class="set-seg" id="sizeSeg" role="radiogroup" aria-label="Text size"><button type="button" data-v="s" class="ts-s">A</button><button type="button" data-v="m" class="ts-m">A</button><button type="button" data-v="l" class="ts-l">A</button></div></div>
+      <label class="hl-sw"><span>One panel at a time <small>the sections list and the AI tutor take turns, so the notes stay big</small></span><input type="checkbox" role="switch" id="oneSw" checked><i aria-hidden="true"></i></label>
+    </section>
+    <section class="set-sec">
+      <h3><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4.5l5 5L10 19H5v-5z"/><path d="M12 7l5 5"/><path d="M4 22h16" stroke="#F2C230" stroke-width="3"/></svg>Highlights</h3>
+      <label class="hl-sw"><span>Show highlights</span><input type="checkbox" role="switch" id="hlt" checked><i aria-hidden="true"></i></label>
+      <p class="set-note">Select any words in a topic to highlight them in yellow, green, pink or blue. Tap a highlight to change its colour or remove it.</p>
+    </section>
+    <section class="set-sec" id="aiSetSec">
+      <h3><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>AI tutor</h3>
+      <label class="hl-sw"><span>Show the AI tutor</span><input type="checkbox" role="switch" id="aiOnSw" checked><i aria-hidden="true"></i></label>
+      <div class="set-row"><span>Answer length</span><div class="set-seg" id="aiLenSeg" role="radiogroup" aria-label="Answer length"><button type="button" data-v="short">Short</button><button type="button" data-v="normal">Normal</button><button type="button" data-v="long">Detailed</button></div></div>
+      <label class="hl-sw" id="aiSpeakRow"><span>Read answers aloud</span><input type="checkbox" role="switch" id="aiSpeakSw"><i aria-hidden="true"></i></label>
+      <div class="set-row" id="aiVoiceRow"><span>Voice</span><select class="set-sel" id="aiVoiceSel" aria-label="Voice for answers read aloud"></select></div>
+      <details class="ak-guide" id="akGuide"><summary>How to get your free key (about 2 minutes)</summary><div id="akGuideBody"></div></details>
+      <div class="ak" id="aiSetHost"></div>
+    </section>
+    <section class="set-sec">
+      <h3><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg>Report a problem</h3>
+      <div class="set-row"><span>Something wrong, confusing or not needed in the notes?</span><button type="button" class="set-btn" id="repBtn">Report it</button></div>
+      <p class="set-note">Quicker: select the words in a topic and press <b>Report</b>.</p>
+    </section>
+    <section class="set-sec">
+      <h3><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Your progress</h3>
+      <div class="set-row"><span>Reviewed ticks and study history</span><button type="button" class="set-btn set-danger" id="resetBtn">Reset my progress</button></div>
+      <p class="set-note">Your name, settings, highlights and AI chats are kept.</p>
+    </section>
+    <p class="set-note set-foot">Study sessions start from the target button next to Settings. Full screen is the session’s Focus mode.</p>
+    <p class="set-note adm-foot" id="admFoot" hidden><button type="button" class="adm-a" id="admLink">Signed in as admin · Sign out</button></p>
+  </div></div>
+  <div class="st-modal" id="admIn" role="dialog" aria-modal="true" aria-labelledby="admInH"><div class="st-card adm-in-card">
+    <button class="st-x" id="admInX" type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <h2 id="admInH">Admin sign-in</h2>
+    <p class="st-sub">For the notes team only.</p>
+    <label class="adm-f"><span>Name</span><input id="admName" type="text" autocomplete="username" spellcheck="false"></label>
+    <label class="adm-f"><span>Password</span><input id="admPw" type="password" autocomplete="current-password"></label>
+    <label class="hl-sw"><span>Stay signed in on this computer</span><input type="checkbox" role="switch" id="admStay"><i aria-hidden="true"></i></label>
+    <p class="wc-err" id="admErr" role="alert"></p>
+    <button class="st-big" id="admGo" type="button">Sign in</button>
+  </div></div>
+  <div class="st-modal" id="admBox" role="dialog" aria-modal="true" aria-labelledby="admH"><div class="st-card adm-card">
+    <button class="st-x" id="admX" type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <h2 id="admH">Reports</h2>
+    <p class="st-sub" id="admSrc"></p>
+    <div class="adm-bar"><div class="set-seg" id="admSeg"><button type="button" data-f="open" class="on">To check</button><button type="button" data-f="done">Checked</button><button type="button" data-f="all">All</button></div>
+      <span class="adm-gap"></span><button type="button" class="set-btn" id="admCopyAll">Copy all to check</button><button type="button" class="set-btn" id="admRe">Refresh</button></div>
+    <div id="admList"></div>
+  </div></div>
+  <div class="st-modal" id="prBox" role="dialog" aria-modal="true" aria-labelledby="prH"><div class="st-card ss-card">
+    <button class="st-x" id="prX" type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <h2 id="prH">Print topics</h2>
+    <p class="st-sub">Tick whole chapters, or press a chapter to pick single topics. They print together as one document, each topic starting on a new page.</p>
+    <div class="ss-subj" id="prSubj"></div>
+    <div id="prList"></div>
+    <div class="ss-foot">
+      <div class="ss-sum" id="prSum"></div>
+      <label class="hl-sw pr-key"><span>Add the quiz answers after each topic</span><input type="checkbox" role="switch" id="prKey" checked><i aria-hidden="true"></i></label>
+      <button class="st-big" id="prGo" type="button" disabled>Pick topics to print</button>
+    </div>
+  </div></div>
+  <div class="pr-wait" id="prWait" hidden><div class="st-card st-center"><h2>Getting your print ready</h2><p class="st-sub" id="prWaitTxt"></p><div class="pr-bar"><i id="prBar"></i></div><button type="button" class="set-btn" id="prStop">Cancel</button></div></div>
+  <iframe id="prFrame" class="pr-frame" title="Print preview" aria-hidden="true" tabindex="-1"></iframe>
+  <div class="st-modal adm-pic" id="admPic"><img id="admPicImg" alt="What the student marked"></div>
+  <div class="st-modal wc" id="welcome" role="dialog" aria-modal="true" aria-labelledby="wcH"><div class="st-card wc-card" id="wcCard"></div></div>
+  <div class="st-modal" id="rpBox" role="dialog" aria-modal="true" aria-labelledby="rpH"><div class="st-card rp-card">
+    <button class="st-x" id="rpX" type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <h2 id="rpH">Report a problem</h2>
+    <p class="st-sub" id="rpWhere"></p>
+    <div class="rp-shot" id="rpShotBox"><img id="rpShot" alt="What you marked"><button type="button" class="set-btn" id="rpRemark">Mark again</button></div>
+    <h3>What is it about?</h3>
+    <div class="rp-kinds" id="rpKinds"></div>
+    <h3>Tell us more</h3>
+    <textarea id="rpTxt" rows="4" maxlength="3000" placeholder="What is wrong, or what would make this better? For example: “this is not needed for the exam” or “I didn't get this step”."></textarea>
+    <div class="rp-ai" id="rpAi" hidden></div>
+    <p class="wc-err" id="rpErr" role="alert"></p>
+    <div class="rp-acts"><button type="button" class="set-btn" id="rpBack">Back</button><button type="button" class="st-big" id="rpSend">Check and send</button></div>
+  </div></div>
+  <aside class="ai-panel" id="aiPanel" aria-label="AI tutor" aria-hidden="true">
+    <div class="ai-head">
+      <div class="ai-title">
+        <span class="ai-logo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></span>
+        <h2>AI tutor</h2>
+        <button class="ai-icb" id="aiTalkBtn" type="button" title="Talk mode: speak your questions and hear the answers" aria-label="Talk mode" aria-pressed="false"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg></button>
+        <button class="ai-icb" id="aiNew" type="button" title="New chat for this topic" aria-label="New chat"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button>
+        <button class="ai-icb" id="aiSet" type="button" title="AI tutor settings" aria-label="AI tutor settings"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+        <button class="ai-icb" id="aiClose" type="button" title="Close" aria-label="Close the AI tutor"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <p class="ai-see" id="aiSee" title="The AI reads the part of the notes on your screen (text, diagram labels and readouts) with each question"><i aria-hidden="true"></i><span>Sees</span> <b id="aiSeeTxt">this page</b></p>
+    </div>
+    <div class="ai-log" id="aiLog" aria-live="polite"></div>
+    <div class="ai-chips" id="aiChips"></div>
+    <div class="ai-talk" id="aiTalkBar" hidden><span id="aiTalkTxt">Talk mode is on</span><button type="button" class="set-btn" id="aiTalkOff">Stop</button></div>
+    <div class="ai-quote-box" id="aiQuoteBox" hidden><span id="aiQuoteTxt"></span><button type="button" id="aiQuoteX" aria-label="Remove the quote">×</button></div>
+    <form class="ai-foot" id="aiForm">
+      <textarea id="aiIn" rows="1" placeholder="Ask about this page…" aria-label="Your question"></textarea>
+      <button class="ai-mic" id="aiMic" type="button" title="Speak your question" aria-label="Speak your question"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+      <button class="ai-send" id="aiSend" type="submit" aria-label="Send"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </form>
+  </aside>
+  <div class="st-toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+<script>document.write('<script src="notes-list.js?v=' + APEX_V + '"><\/script><script src="app-code.js?v=' + APEX_V + '"><\/script>');</script>
+</body>
+</html>
