@@ -9,8 +9,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&display=swap" rel="stylesheet"></noscript>
 <script>/* the release stamp: bump it on every update so browsers fetch the new app-style.css / app-code.js / notes instead of an old saved copy */
-window.APEX_V = '20261222212942';
-document.write('<link rel="stylesheet" href="app-style.css?v=' + APEX_V + '">');</script>
+window.APEX_V = '20261222230000';
+/* first visit: the style loads without holding up the welcome screen; returning visitors get it from the saved copy at once */
+window.APEX_FIRST = (function(){ try { return !(localStorage.getItem('nvWelcomed') === '1' || localStorage.getItem('nvStudent')); } catch(e){ return false; } })();
+document.write('<link rel="stylesheet" href="app-style.css?v=' + APEX_V + '"' + (APEX_FIRST ? ' media="print" onload="this.media=\'all\'"' : '') + '>');
+if (APEX_FIRST) document.write('<link rel="preload" as="script" href="notes-list.js?v=' + APEX_V + '"><link rel="preload" as="script" href="app-code.js?v=' + APEX_V + '">');
+/* keep a copy of the app on this device so the next visit opens straight away */
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });</script>
 </head>
 <body>
 <div id="apexWelcome" style="position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(40vmax 32vmax at 8% 6%,rgba(214,204,255,.55),transparent 70%),radial-gradient(36vmax 30vmax at 92% 4%,rgba(253,232,180,.55),transparent 70%),radial-gradient(38vmax 30vmax at 12% 96%,rgba(205,240,222,.5),transparent 70%),radial-gradient(38vmax 30vmax at 92% 94%,rgba(252,214,226,.55),transparent 70%),#f9f5ec;transition:opacity .25s ease"><img src="welcome-picture.webp" alt="Welcome to Apex Notes" width="2000" height="1000" fetchpriority="high" style="width:min(125vw,1500px);max-width:none;height:auto;-webkit-mask-image:radial-gradient(closest-side,#000 80%,transparent 100%);mask-image:radial-gradient(closest-side,#000 80%,transparent 100%)"><button id="apexGo" type="button" disabled style="position:absolute;left:50%;top:calc(50% + min(125vw,1500px)*.09);transform:translateX(-50%);padding:14px 44px;border:0;border-radius:999px;background:#6b4ff6;color:#fff;font:600 clamp(16px,2.2vw,20px)/1 Outfit,'DM Sans',system-ui,sans-serif;letter-spacing:.01em;cursor:pointer;box-shadow:0 10px 30px rgba(107,79,246,.35);opacity:.55;transition:opacity .3s,transform .15s;outline-offset:5px;outline-color:rgba(107,79,246,.4)">Loading…</button></div>
@@ -226,6 +231,7 @@ document.write('<link rel="stylesheet" href="app-style.css?v=' + APEX_V + '">');
   </aside>
   <div class="st-toast" id="toast" role="status" aria-live="polite"></div>
 </div>
-<script>document.write('<script src="notes-list.js?v=' + APEX_V + '"><\/script><script src="app-code.js?v=' + APEX_V + '"><\/script>');</script>
+<script>/* the app loads in the background (in order), so the page shows at once */
+['notes-list.js', 'app-code.js'].forEach(function(f){ var e = document.createElement('script'); e.src = f + '?v=' + APEX_V; e.async = false; document.body.appendChild(e); });</script>
 </body>
 </html>
